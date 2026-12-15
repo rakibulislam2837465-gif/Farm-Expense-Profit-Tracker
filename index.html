@@ -19,6 +19,8 @@
       --primary-dark: #166534;
       --accent: #0f766e;
       --soft-tint: #dcfce7;
+      --est-bg: #eff6ff;
+      --est-border: #2563eb;
       --expense-bg: #fee2e2;
       --expense-text: #991b1b;
       --income-bg: #dcfce7;
@@ -72,6 +74,8 @@
       --primary-dark: #16a34a;
       --accent: #14b8a6;
       --soft-tint: rgba(34, 197, 94, 0.16);
+      --est-bg: rgba(37, 99, 235, 0.16);
+      --est-border: #60a5fa;
       --expense-bg: rgba(220, 38, 38, 0.22);
       --expense-text: #fca5a5;
       --income-bg: rgba(22, 163, 74, 0.22);
@@ -100,7 +104,6 @@
       transition: background 0.35s ease, color 0.3s ease;
     }
 
-    /* Keyframe Animations */
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translateY(14px); }
       to { opacity: 1; transform: translateY(0); }
@@ -184,7 +187,6 @@
       animation: gearSpin 0.4s ease forwards;
     }
 
-    /* Settings Drawer */
     .settings-panel {
       background: var(--card);
       border: 2px solid var(--primary);
@@ -265,7 +267,6 @@
     }
     .btn-danger-outline:hover { background: rgba(220, 38, 38, 0.16); }
 
-    /* Two Main Section Tabs */
     .tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -313,7 +314,6 @@
       animation: fadeSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    /* Entry Type Toggle (Expense vs Income) */
     .type-switch {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -343,10 +343,7 @@
       color: var(--income-text);
     }
 
-    .form-grid {
-      display: grid;
-      gap: 10px;
-    }
+    .form-grid { display: grid; gap: 10px; }
     .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -395,8 +392,13 @@
     button.action-btn:active { transform: scale(0.96); }
     .btn-save { background: var(--primary); }
     .btn-speak { background: var(--accent); }
+    .btn-weather {
+      background: #2563eb;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      margin-top: 8px;
+    }
 
-    /* Summary Cards */
     .summary-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -441,11 +443,48 @@
       font-weight: 600;
     }
 
+    /* Weather & Market Demand Estimator Box */
+    .estimator-box {
+      background: var(--est-bg);
+      border: 1.5px solid var(--est-border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-top: 14px;
+      animation: fadeSlideUp 0.35s ease both;
+    }
+    .estimator-box h3 {
+      font-size: 1rem;
+      color: var(--est-border);
+      margin-bottom: 8px;
+    }
+    .weather-pill {
+      font-size: 0.85rem;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+    .est-result {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .est-amount {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 3px 0;
+    }
+
     .res-pop {
       animation: popIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    /* Transaction List */
     .tx-item {
       display: flex;
       justify-content: space-between;
@@ -493,7 +532,6 @@
       margin-top: 8px;
     }
 
-    /* Disable animations when user turns off animations in Settings or OS */
     body.no-anim *, body.no-anim *::before, body.no-anim *::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
@@ -521,7 +559,7 @@
     </button>
   </header>
 
-  <!-- SETTINGS PANEL (THEME + CUSTOMIZATION) -->
+  <!-- SETTINGS PANEL -->
   <div id="settings-panel" class="settings-panel hidden">
     <h2>⚙️ অ্যাপ সেটিংস ও কাস্টমাইজেশন</h2>
 
@@ -620,9 +658,9 @@
     </div>
   </div>
 
-  <!-- SECTION 2: PROFIT & LOSS REPORT -->
+  <!-- SECTION 2: PROFIT & LOSS + SEASONAL WEATHER & MARKET DEMAND ESTIMATOR -->
   <div id="panel-report" class="card hidden">
-    <h2>📊 ফসলভিত্তিক লাভ-ক্ষতির হিসাব</h2>
+    <h2>📊 ফসলভিত্তিক প্রকৃত লাভ-ক্ষতি</h2>
 
     <div style="margin-bottom: 12px;">
       <label>ফসল অনুযায়ী ফিল্টার করুন</label>
@@ -640,8 +678,9 @@
 
     <div class="summary-grid">
       <div id="profit-box" class="sum-box profit-main">
-        <div class="sum-label" id="profit-status-label"><span class="sum-icon">🏆</span> নিট লাভ</div>
+        <div class="sum-label" id="profit-status-label"><span class="sum-icon">🏆</span> প্রকৃত নিট লাভ</div>
         <div class="sum-val" id="net-profit-val">৳ ০</div>
+      </div>
       </div>
       <div id="expense-box" class="sum-box">
         <div class="sum-label">💸 মোট খরচ</div>
@@ -653,6 +692,57 @@
       </div>
     </div>
 
+    <!-- SEASONAL WEATHER & MARKET DEMAND ESTIMATOR -->
+    <div class="estimator-box">
+      <h3>🌦️ মৌসুমি আবহাওয়া ও বাজার চাহিদা অনুমান</h3>
+      <div id="weather-status-pill" class="weather-pill">
+        আবহাওয়া তথ্য: অফলাইন/ম্যানুয়াল মোড (অনলাইনে থাকলে লাইভ আবহাওয়া আনতে নিচের বোতামে চাপুন)।
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 10px;">
+        <div>
+          <label>মৌসুমি আবহাওয়া অবস্থা</label>
+          <select id="season-weather" onchange="calculateEstimate()">
+            <option value="normal">☀️ স্বাভাবিক আবহাওয়া (১০০% ফলন)</option>
+            <option value="rain">⛈️ অতিবৃষ্টি / জলাবদ্ধতা (-১৫% ফলন)</option>
+            <option value="cold">❄️ শীত / কুয়াশা / পোকামাকড় (-১০% ফলন)</option>
+            <option value="heat">🔥 খরা / তীব্র গরম (-১২% ফলন)</option>
+          </select>
+        </div>
+        <div>
+          <label>বাজারের চাহিদা</label>
+          <select id="market-demand" onchange="calculateEstimate()">
+            <option value="medium">⚖️ মাঝারি চাহিদা (১.০০x দাম)</option>
+            <option value="high">📈 উচ্চ চাহিদা (+১০% দাম)</option>
+            <option value="low">📉 কম চাহিদা (-১০% দাম)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label>সম্ভাব্য ফলন (মণ)</label>
+          <input type="number" step="any" id="est-yield" placeholder="যেমন: ২০" oninput="calculateEstimate()" />
+        </div>
+        <div>
+          <label>সম্ভাব্য দর প্রতি মণ (৳)</label>
+          <input type="number" step="any" id="est-rate" placeholder="যেমন: ১২০০" oninput="calculateEstimate()" />
+        </div>
+      </div>
+
+      <button type="button" class="action-btn btn-weather" onclick="fetchLiveWeather()">
+        🌐 লাইভ আবহাওয়া যাচাই করুন
+      </button>
+
+      <div class="est-result">
+        <div class="sum-label">অনুমানিক মোট আয় ও সম্ভাব্য লাভ/ক্ষতি</div>
+        <div class="est-amount" id="est-profit-val">৳ ০ (আয়: ৳ ০)</div>
+        <div id="est-note" style="font-size:0.8rem; color:var(--muted);">
+          মোট খরচ থেকে সম্ভাব্য আয় বাদ দিয়ে হিসাব করা হয়েছে।
+        </div>
+      </div>
+    </div>
+
     <button class="action-btn btn-speak" onclick="speakSummary()">🔊 হিসাবের সারাংশ শুনুন</button>
 
     <h2 style="margin-top: 16px;">🗂️ লেনদেনের তালিকা</h2>
@@ -660,7 +750,7 @@
   </div>
 
   <div class="footer-note">
-    সব তথ্য আপনার ফোনেই সংরক্ষিত থাকে — ইন্টারনেট ছাড়াই ব্যবহারযোগ্য।
+    প্রকৃত হিসাব ফোনে সংরক্ষিত থাকে — অফলাইনেও নির্বিঘ্নে কাজ করে।
   </div>
 
   <script>
@@ -671,9 +761,9 @@
 
     let entryType = "expense";
     let transactions = JSON.parse(localStorage.getItem("farm_ledger_tx") || "[]");
+    let currentTotalExp = 0;
     let currentSpokenSummary = "এখনো কোনো হিসাব যোগ করা হয়নি।";
 
-    // Settings Drawer Toggle
     function toggleSettings() {
       const panel = document.getElementById("settings-panel");
       const btn = document.getElementById("settings-btn");
@@ -682,7 +772,6 @@
       btn.classList.toggle("open", isHidden);
     }
 
-    // Theme Switcher
     function setTheme(themeName) {
       document.body.classList.remove("theme-gold", "theme-blue", "theme-dark");
       if (themeName !== "green") {
@@ -702,14 +791,12 @@
       localStorage.setItem("ledger_theme", themeName);
     }
 
-    // Custom Farm Name
     function updateFarmName() {
       const name = document.getElementById("farm-name-input").value.trim();
       document.getElementById("farm-subtitle").innerText = name || "কৃষি খাতা — ১০০% অফলাইন হিসাব";
       localStorage.setItem("ledger_farm_name", name);
     }
 
-    // Font Size Customization
     function setFontSize(size) {
       document.documentElement.style.setProperty("--base-font", size);
       ["15px", "16px", "18px"].forEach(s => {
@@ -719,7 +806,6 @@
       localStorage.setItem("ledger_font_size", size);
     }
 
-    // Animation Toggle Customization
     function setAnimations(enabled) {
       document.body.classList.toggle("no-anim", !enabled);
       document.getElementById("anim-btn-on").classList.toggle("active", enabled);
@@ -736,7 +822,6 @@
       }
     }
 
-    // Two Main Section Switcher
     function switchTab(tab) {
       const entryTab = document.getElementById("tab-entry");
       const reportTab = document.getElementById("tab-report");
@@ -809,6 +894,78 @@
       renderReport();
     }
 
+    function calculateEstimate() {
+      const baseYield = parseFloat(document.getElementById("est-yield").value) || 0;
+      const baseRate = parseFloat(document.getElementById("est-rate").value) || 0;
+      const weatherKey = document.getElementById("season-weather").value;
+      const demandKey = document.getElementById("market-demand").value;
+
+      const yieldFactor = {
+        normal: 1.0,
+        rain: 0.85,
+        cold: 0.90,
+        heat: 0.88
+      }[weatherKey] ?? 1.0;
+
+      const demandFactor = {
+        low: 0.90,
+        medium: 1.0,
+        high: 1.10
+      }[demandKey] ?? 1.0;
+
+      const adjYield = baseYield * yieldFactor;
+      const adjRate = baseRate * demandFactor;
+      const estIncome = adjYield * adjRate;
+      const estNet = estIncome - currentTotalExp;
+
+      const estEl = document.getElementById("est-profit-val");
+      const signText = estNet >= 0 ? "সম্ভাব্য লাভ" : "সম্ভাব্য ঘাটতি";
+      estEl.style.color = estNet >= 0 ? "var(--primary)" : "#dc2626";
+      estEl.innerText = `${signText}: ৳ ${toBn(Math.round(Math.abs(estNet)))} (আয়: ৳ ${toBn(Math.round(estIncome))})`;
+
+      document.getElementById("est-note").innerText =
+        `সমন্বিত ফলন: ${toBn(adjYield.toFixed(1))} মণ × দর: ৳${toBn(Math.round(adjRate))}/মণ — মোট খরচ ৳${toBn(Math.round(currentTotalExp))}`;
+    }
+
+    async function fetchLiveWeather() {
+      const pill = document.getElementById("weather-status-pill");
+      pill.innerText = "আবহাওয়া যাচাই করা হচ্ছে...";
+
+      const savedLoc = JSON.parse(localStorage.getItem("saved_loc") || "null");
+      const lat = savedLoc ? savedLoc.lat : 24.67;
+      const lon = savedLoc ? savedLoc.lon : 89.42;
+
+      try {
+        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m&daily=precipitation_probability_max,temperature_2m_min&timezone=Asia%2FDhaka&forecast_days=3`);
+        const data = await res.json();
+        const maxRain = Math.max(...data.daily.precipitation_probability_max);
+        const minTemp = Math.min(...data.daily.temperature_2m_min);
+        const curTemp = Math.round(data.current.temperature_2m);
+
+        let suggestion = "normal";
+        let summaryBn = `তাপমাত্রা ${toBn(curTemp)}°C, সর্বোচ্চ বৃষ্টির সম্ভাবনা ${toBn(maxRain)}%।`;
+
+        if (maxRain >= 60) {
+          suggestion = "rain";
+          summaryBn += " বৃষ্টির ঝুঁকি বেশি।";
+        } else if (minTemp <= 12) {
+          suggestion = "cold";
+          summaryBn += " শীত ও কুয়াশার ঝুঁকি রয়েছে।";
+        } else if (curTemp >= 35) {
+          suggestion = "heat";
+          summaryBn += " তাপমাত্রা বেশি রয়েছে।";
+        } else {
+          summaryBn += " আবহাওয়া অনুকূলে আছে।";
+        }
+
+        document.getElementById("season-weather").value = suggestion;
+        pill.innerText = `🌐 লাইভ আবহাওয়া: ${summaryBn}`;
+        calculateEstimate();
+      } catch (e) {
+        pill.innerText = "📴 অফলাইন আছেন — নিচের মেনু থেকে মৌসুমি আবহাওয়া অবস্থা নিজেই বেছে নিন।";
+      }
+    }
+
     function renderReport() {
       const filter = document.getElementById("filter-crop").value;
       const filtered = filter === "ALL"
@@ -823,6 +980,7 @@
         else totalInc += t.amount;
       });
 
+      currentTotalExp = totalExp;
       const net = totalInc - totalExp;
       const profitBox = document.getElementById("profit-box");
       const profitLabel = document.getElementById("profit-status-label");
@@ -830,12 +988,12 @@
 
       if (net >= 0) {
         profitBox.className = "sum-box profit-main res-pop";
-        profitLabel.innerHTML = `<span class="sum-icon">🏆</span> নিট লাভ`;
+        profitLabel.innerHTML = `<span class="sum-icon">🏆</span> প্রকৃত নিট লাভ`;
         netVal.style.color = "var(--primary)";
         netVal.innerText = `৳ ${toBn(Math.round(net))}`;
       } else {
         profitBox.className = "sum-box loss-main res-pop";
-        profitLabel.innerHTML = `<span class="sum-icon">⚠️</span> নিট ক্ষতি (ঘাটতি)`;
+        profitLabel.innerHTML = `<span class="sum-icon">⚠️</span> প্রকৃত ঘাটতি`;
         netVal.style.color = "#dc2626";
         netVal.innerText = `৳ ${toBn(Math.round(Math.abs(net)))}`;
       }
@@ -843,8 +1001,11 @@
       document.getElementById("total-exp-val").innerText = `৳ ${toBn(Math.round(totalExp))}`;
       document.getElementById("total-inc-val").innerText = `৳ ${toBn(Math.round(totalInc))}`;
 
+      calculateEstimate();
+
       const cropTitle = filter === "ALL" ? "সব ফসলে" : `${filter} চাষে`;
-      currentSpokenSummary = `${cropTitle} মোট খরচ ${toBn(Math.round(totalExp))} টাকা, মোট বিক্রি ${toBn(Math.round(totalInc))} টাকা। ${net >= 0 ? `নিট লাভ হয়েছে ${toBn(Math.round(net))} টাকা।` : `বর্তমানে ঘাটতি আছে ${toBn(Math.round(Math.abs(net)))} টাকা।`}`;
+      const estText = document.getElementById("est-profit-val").innerText;
+      currentSpokenSummary = `${cropTitle} প্রকৃত খরচ ${toBn(Math.round(totalExp))} টাকা, বিক্রি ${toBn(Math.round(totalInc))} টাকা। ${net >= 0 ? `নিট লাভ ${toBn(Math.round(net))} টাকা।` : `ঘাটতি ${toBn(Math.round(Math.abs(net)))} টাকা।`} অনুমান অনুযায়ী ${estText}।`;
 
       const listEl = document.getElementById("tx-list");
       if (!filtered.length) {
@@ -887,7 +1048,6 @@
       window.speechSynthesis.speak(utter);
     }
 
-    // Load saved settings on startup
     setTheme(localStorage.getItem("ledger_theme") || "green");
     setFontSize(localStorage.getItem("ledger_font_size") || "16px");
     setAnimations((localStorage.getItem("ledger_anim") || "on") === "on");
