@@ -21,6 +21,8 @@
       --soft-tint: #dcfce7;
       --est-bg: #eff6ff;
       --est-border: #2563eb;
+      --merge-bg: #fefce8;
+      --merge-border: #d97706;
       --expense-bg: #fee2e2;
       --expense-text: #991b1b;
       --income-bg: #dcfce7;
@@ -76,6 +78,8 @@
       --soft-tint: rgba(34, 197, 94, 0.16);
       --est-bg: rgba(37, 99, 235, 0.16);
       --est-border: #60a5fa;
+      --merge-bg: rgba(217, 119, 6, 0.18);
+      --merge-border: #f59e0b;
       --expense-bg: rgba(220, 38, 38, 0.22);
       --expense-text: #fca5a5;
       --income-bg: rgba(22, 163, 74, 0.22);
@@ -327,7 +331,7 @@
       background: var(--input-bg);
       color: var(--text);
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       cursor: pointer;
       transition: all 0.2s ease;
     }
@@ -356,7 +360,7 @@
       color: var(--muted);
       margin-bottom: 4px;
     }
-    input, select {
+    input[type="text"], input[type="number"], select {
       width: 100%;
       padding: 11px 12px;
       border: 1px solid var(--border);
@@ -366,10 +370,70 @@
       color: var(--text);
       transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
     }
-    input:focus, select:focus {
+    input[type="text"]:focus, input[type="number"]:focus, select:focus {
       outline: none;
       border-color: var(--primary);
       box-shadow: 0 0 0 3px rgba(var(--glow-rgb), 0.18);
+      transform: translateY(-1px);
+    }
+
+    /* Multi-Expense Merge Batch Rows */
+    .batch-row {
+      background: var(--soft-tint);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 8px;
+      animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+      position: relative;
+    }
+    .batch-row-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .remove-row-btn {
+      background: rgba(220, 38, 38, 0.12);
+      border: none;
+      color: #dc2626;
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .batch-total-banner {
+      background: var(--merge-bg);
+      border: 2px solid var(--merge-border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      margin-top: 6px;
+      animation: softGlow 2.5s ease-in-out infinite;
+    }
+    .batch-total-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--merge-border);
+    }
+    .btn-add-row {
+      width: 100%;
+      padding: 11px;
+      border-radius: 12px;
+      border: 2px dashed var(--primary);
+      background: transparent;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .btn-add-row:hover {
+      background: var(--soft-tint);
       transform: translateY(-1px);
     }
 
@@ -382,7 +446,7 @@
       font-weight: 700;
       cursor: pointer;
       color: #fff;
-      margin-top: 12px;
+      margin-top: 10px;
       transition: transform 0.16s ease, filter 0.2s ease, box-shadow 0.2s ease;
     }
     button.action-btn:hover {
@@ -392,6 +456,7 @@
     button.action-btn:active { transform: scale(0.96); }
     .btn-save { background: var(--primary); }
     .btn-speak { background: var(--accent); }
+    .btn-merge-perm { background: #d97706; }
     .btn-weather {
       background: #2563eb;
       padding: 10px 12px;
@@ -443,6 +508,39 @@
       font-weight: 600;
     }
 
+    /* Selected Expenses Merge Box in Report */
+    .merge-card {
+      background: var(--merge-bg);
+      border: 2px solid var(--merge-border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-top: 12px;
+      margin-bottom: 12px;
+      animation: popIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .merge-card h3 {
+      font-size: 0.98rem;
+      color: var(--merge-border);
+      margin-bottom: 4px;
+    }
+    .merge-total-num {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text);
+      margin: 4px 0;
+    }
+    .merge-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .merge-actions button {
+      margin-top: 0;
+      padding: 10px 8px;
+      font-size: 0.86rem;
+    }
+
     /* Weather & Market Demand Estimator Box */
     .estimator-box {
       background: var(--est-bg);
@@ -485,11 +583,33 @@
       animation: popIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
+    .tx-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .tx-header-bar h2 {
+      margin-bottom: 0;
+    }
+    .select-all-btn {
+      background: var(--soft-tint);
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .tx-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 6px;
+      padding: 10px 8px;
       border-bottom: 1px solid var(--border);
       border-radius: 10px;
       gap: 8px;
@@ -497,10 +617,22 @@
       animation: fadeSlideUp 0.36s ease both;
     }
     .tx-item:hover {
-      transform: translateX(4px);
+      transform: translateX(3px);
       background: var(--soft-tint);
     }
+    .tx-item.selected-row {
+      background: var(--merge-bg);
+      border: 1px solid var(--merge-border);
+    }
     .tx-item:last-child { border-bottom: none; }
+
+    .tx-check {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--merge-border);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
 
     .badge {
       display: inline-block;
@@ -511,6 +643,7 @@
     }
     .badge-exp { background: var(--expense-bg); color: var(--expense-text); }
     .badge-inc { background: var(--income-bg); color: var(--income-text); }
+    .badge-merged { background: var(--merge-bg); color: #b45309; border: 1px solid var(--merge-border); }
 
     .del-btn {
       background: transparent;
@@ -602,24 +735,57 @@
 
   <!-- TWO MAIN SECTIONS -->
   <div class="tabs anim-enter" style="animation-delay: 0.06s;">
-    <button id="tab-entry" class="tab-btn active" onclick="switchTab('entry')">➕ হিসাব যোগ করুন</button>
-    <button id="tab-report" class="tab-btn" onclick="switchTab('report')">📊 লাভ-ক্ষতির হিসাব</button>
+    <button id="tab-entry" class="tab-btn active" onclick="switchTab('entry')">➕ খরচ / আয় যোগ</button>
+    <button id="tab-report" class="tab-btn" onclick="switchTab('report')">📊 লাভ-ক্ষতি ও মার্জ</button>
   </div>
 
-  <!-- SECTION 1: ADD EXPENSE OR INCOME -->
+  <!-- SECTION 1: ADD MULTIPLE EXPENSES AT ONCE OR SINGLE INCOME -->
   <div id="panel-entry" class="card anim-enter" style="animation-delay: 0.12s;">
-    <h2>📝 নতুন খরচ বা বিক্রয় লিখুন</h2>
+    <h2>📝 একসাথে অনেক খরচ বা বিক্রয় লিখুন</h2>
 
     <div class="type-switch">
-      <button id="btn-type-exp" class="type-btn active-expense" onclick="setEntryType('expense')">💸 খরচ (ব্যয়)</button>
+      <button id="btn-type-exp" class="type-btn active-expense" onclick="setEntryType('expense')">💸 একসাথে খরচ মার্জ</button>
       <button id="btn-type-inc" class="type-btn" onclick="setEntryType('income')">💰 ফসল বিক্রি (আয়)</button>
     </div>
 
-    <div class="form-grid">
+    <!-- MULTI-EXPENSE MERGE FORM -->
+    <div id="multi-expense-box" class="form-grid">
+      <div>
+        <label>কোন ফসলের খরচ?</label>
+        <select id="batch-crop-select">
+          <option value="বোরো ধান">🌾 বোরো ধান</option>
+          <option value="আমন ধান">🌾 আমন ধান</option>
+          <option value="আলু">🥔 আলু</option>
+          <option value="সরিষা">🌼 সরিষা</option>
+          <option value="ভুট্টা">🌽 ভুট্টা</option>
+          <option value="সবজি">🥬 শাকসবজি</option>
+          <option value="অন্যান্য">🌱 অন্যান্য ফসল</option>
+        </select>
+      </div>
+
+      <div id="batch-rows-container"></div>
+
+      <button type="button" class="btn-add-row" onclick="addBatchRow()">
+        ➕ আরও একটি খরচ যোগ করুন
+      </button>
+
+      <div class="batch-total-banner">
+        <div class="sum-label">একত্রিত মোট খরচ (সবগুলো একসাথে)</div>
+        <div class="batch-total-val" id="batch-live-total">৳ ০</div>
+        <div id="batch-live-count" style="font-size:0.8rem; color:var(--muted);">০ টি খরচ লেখা হয়েছে</div>
+      </div>
+
+      <button class="action-btn btn-save" onclick="saveMergedBatch()">
+        ✅ সব খরচ একসাথে মার্জ করে জমা দিন
+      </button>
+    </div>
+
+    <!-- SINGLE INCOME FORM -->
+    <div id="single-income-box" class="form-grid hidden">
       <div class="grid-2">
         <div>
           <label>ফসলের নাম</label>
-          <select id="crop-select">
+          <select id="inc-crop-select">
             <option value="বোরো ধান">🌾 বোরো ধান</option>
             <option value="আমন ধান">🌾 আমন ধান</option>
             <option value="আলু">🥔 আলু</option>
@@ -630,41 +796,25 @@
           </select>
         </div>
         <div>
-          <label>খাত / বিবরণ</label>
-          <select id="category-select">
-            <option value="সার">🧪 সার</option>
-            <option value="বীজ">🌱 বীজ</option>
-            <option value="কীটনাশক">🧴 কীটনাশক / ওষুধ</option>
-            <option value="সেচ">💧 সেচ খরচ</option>
-            <option value="শ্রমিক">👨‍🌾 শ্রমিক মজুরি</option>
-            <option value="চাষ ও পরিবহন">🚜 চাষ ও পরিবহন</option>
-            <option value="ফসল বিক্রি">💰 ফসল বিক্রি</option>
-          </select>
+          <label>বিক্রির টাকা (৳)</label>
+          <input type="number" step="any" id="inc-amount-input" placeholder="যেমন: ১৫০০০" />
         </div>
       </div>
-
-      <div class="grid-2">
-        <div>
-          <label>টাকার পরিমাণ (৳)</label>
-          <input type="number" step="any" id="amount-input" placeholder="যেমন: ১৫০০" />
-        </div>
-        <div>
-          <label>নোট (ঐচ্ছিক)</label>
-          <input type="text" id="note-input" placeholder="যেমন: ২ বস্তা ইউরিয়া" />
-        </div>
+      <div>
+        <label>নোট (ঐচ্ছিক)</label>
+        <input type="text" id="inc-note-input" placeholder="যেমন: ১৫ মণ ধান বিক্রি" />
       </div>
-
-      <button class="action-btn btn-save" onclick="addTransaction()">✅ খাতায় জমা করুন</button>
+      <button class="action-btn btn-save" onclick="saveIncome()">✅ বিক্রয়ের আয় জমা করুন</button>
     </div>
   </div>
 
-  <!-- SECTION 2: PROFIT & LOSS + SEASONAL WEATHER & MARKET DEMAND ESTIMATOR -->
+  <!-- SECTION 2: PROFIT & LOSS + EXPENSE MERGER + WEATHER/DEMAND -->
   <div id="panel-report" class="card hidden">
     <h2>📊 ফসলভিত্তিক প্রকৃত লাভ-ক্ষতি</h2>
 
     <div style="margin-bottom: 12px;">
       <label>ফসল অনুযায়ী ফিল্টার করুন</label>
-      <select id="filter-crop" onchange="renderReport()">
+      <select id="filter-crop" onchange="clearSelectionAndRender()">
         <option value="ALL">সব ফসলের মোট হিসাব</option>
         <option value="বোরো ধান">🌾 বোরো ধান</option>
         <option value="আমন ধান">🌾 আমন ধান</option>
@@ -681,7 +831,6 @@
         <div class="sum-label" id="profit-status-label"><span class="sum-icon">🏆</span> প্রকৃত নিট লাভ</div>
         <div class="sum-val" id="net-profit-val">৳ ০</div>
       </div>
-      </div>
       <div id="expense-box" class="sum-box">
         <div class="sum-label">💸 মোট খরচ</div>
         <div class="sum-val" style="color:#dc2626;" id="total-exp-val">৳ ০</div>
@@ -691,6 +840,28 @@
         <div class="sum-val" style="color:#16a34a;" id="total-inc-val">৳ ০</div>
       </div>
     </div>
+
+    <!-- LIVE SELECTED EXPENSES MERGE RESULT PANEL -->
+    <div id="selected-merge-panel" class="merge-card hidden">
+      <h3>🔗 নির্বাচিত খরচগুলোর মার্জ ফলাফল</h3>
+      <div class="merge-total-num" id="selected-merge-total">৳ ০</div>
+      <div id="selected-merge-detail" style="font-size:0.82rem; color:var(--muted);">
+        নিচের তালিকা থেকে যেকোনো খরচ টিক (✓) দিলেই এখানে মোট ফলাফল দেখাবে।
+      </div>
+      <div class="merge-actions">
+        <button class="action-btn btn-speak" onclick="speakMergedSelection()">🔊 মার্জ হিসাব শুনুন</button>
+        <button class="action-btn btn-merge-perm" onclick="permanentlyMergeSelected()">🔗 একসাথে মার্জ করুন</button>
+      </div>
+    </div>
+
+    <button class="action-btn btn-speak" onclick="speakSummary()">🔊 সম্পূর্ণ হিসাব শুনুন</button>
+
+    <!-- TRANSACTION LIST WITH CHECKBOXES TO MERGE ANY EXPENSES -->
+    <div class="tx-header-bar">
+      <h2>🗂️ খরচের তালিকা (টিক দিয়ে মার্জ করুন)</h2>
+      <button type="button" class="select-all-btn" onclick="toggleSelectAllExpenses()">✓ সব খরচ বাছুন</button>
+    </div>
+    <div id="tx-list" style="color:var(--muted); font-size:0.9rem;">এখনো কোনো হিসাব যোগ করা হয়নি।</div>
 
     <!-- SEASONAL WEATHER & MARKET DEMAND ESTIMATOR -->
     <div class="estimator-box">
@@ -742,15 +913,10 @@
         </div>
       </div>
     </div>
-
-    <button class="action-btn btn-speak" onclick="speakSummary()">🔊 হিসাবের সারাংশ শুনুন</button>
-
-    <h2 style="margin-top: 16px;">🗂️ লেনদেনের তালিকা</h2>
-    <div id="tx-list" style="color:var(--muted); font-size:0.9rem;">এখনো কোনো হিসাব যোগ করা হয়নি।</div>
   </div>
 
   <div class="footer-note">
-    প্রকৃত হিসাব ফোনে সংরক্ষিত থাকে — অফলাইনেও নির্বিঘ্নে কাজ করে।
+    একসাথে অনেক খরচ যোগ ও মার্জ করুন — ১০০% অফলাইনে কাজ করে।
   </div>
 
   <script>
@@ -761,9 +927,12 @@
 
     let entryType = "expense";
     let transactions = JSON.parse(localStorage.getItem("farm_ledger_tx") || "[]");
+    let selectedIds = new Set();
     let currentTotalExp = 0;
     let currentSpokenSummary = "এখনো কোনো হিসাব যোগ করা হয়নি।";
+    let currentMergedSpoken = "";
 
+    /* --- SETTINGS --- */
     function toggleSettings() {
       const panel = document.getElementById("settings-panel");
       const btn = document.getElementById("settings-btn");
@@ -816,12 +985,14 @@
     function resetAllData() {
       if (confirm("আপনি কি নিশ্চিত যে সব পুরনো খরচ ও আয়ের হিসাব মুছে ফেলতে চান?")) {
         transactions = [];
+        selectedIds.clear();
         localStorage.removeItem("farm_ledger_tx");
         renderReport();
         alert("সব হিসাব মুছে ফেলা হয়েছে।");
       }
     }
 
+    /* --- TABS & ENTRY SWITCH --- */
     function switchTab(tab) {
       const entryTab = document.getElementById("tab-entry");
       const reportTab = document.getElementById("tab-report");
@@ -846,72 +1017,264 @@
 
     function setEntryType(type) {
       entryType = type;
-      const expBtn = document.getElementById("btn-type-exp");
-      const incBtn = document.getElementById("btn-type-inc");
-      expBtn.className = "type-btn" + (type === "expense" ? " active-expense" : "");
-      incBtn.className = "type-btn" + (type === "income" ? " active-income" : "");
-
-      const catSelect = document.getElementById("category-select");
-      if (type === "income") {
-        catSelect.value = "ফসল বিক্রি";
-      } else if (catSelect.value === "ফসল বিক্রি") {
-        catSelect.value = "সার";
-      }
+      document.getElementById("btn-type-exp").className = "type-btn" + (type === "expense" ? " active-expense" : "");
+      document.getElementById("btn-type-inc").className = "type-btn" + (type === "income" ? " active-income" : "");
+      document.getElementById("multi-expense-box").classList.toggle("hidden", type !== "expense");
+      document.getElementById("single-income-box").classList.toggle("hidden", type !== "income");
     }
 
-    function addTransaction() {
-      const crop = document.getElementById("crop-select").value;
-      const category = document.getElementById("category-select").value;
-      const amount = parseFloat(document.getElementById("amount-input").value);
-      const note = document.getElementById("note-input").value.trim();
+    /* --- MULTI-EXPENSE BATCH BUILDER --- */
+    let batchRowCounter = 0;
+
+    function addBatchRow(defaultCat = "সার") {
+      batchRowCounter++;
+      const container = document.getElementById("batch-rows-container");
+      const rowDiv = document.createElement("div");
+      rowDiv.className = "batch-row";
+      rowDiv.id = `batch-row-${batchRowCounter}`;
+
+      rowDiv.innerHTML = `
+        <div class="batch-row-header">
+          <span>খরচ #${toBn(container.children.length + 1)}</span>
+          <button type="button" class="remove-row-btn" onclick="removeBatchRow('${rowDiv.id}')">✕ বাদ দিন</button>
+        </div>
+        <div class="grid-2" style="margin-bottom:6px;">
+          <div>
+            <select class="b-cat" onchange="updateBatchTotal()">
+              <option value="সার" ${defaultCat === "সার" ? "selected" : ""}>🧪 সার</option>
+              <option value="বীজ" ${defaultCat === "বীজ" ? "selected" : ""}>🌱 বীজ</option>
+              <option value="কীটনাশক" ${defaultCat === "কীটনাশক" ? "selected" : ""}>🧴 কীটনাশক</option>
+              <option value="সেচ" ${defaultCat === "সেচ" ? "selected" : ""}>💧 সেচ খরচ</option>
+              <option value="শ্রমিক" ${defaultCat === "শ্রমিক" ? "selected" : ""}>👨‍🌾 শ্রমিক মজুরি</option>
+              <option value="চাষ ও পরিবহন" ${defaultCat === "চাষ ও পরিবহন" ? "selected" : ""}>🚜 চাষ ও পরিবহন</option>
+              <option value="অন্যান্য খরচ">📦 অন্যান্য খরচ</option>
+            </select>
+          </div>
+          <div>
+            <input type="number" step="any" class="b-amt" placeholder="টাকা (৳)" oninput="updateBatchTotal()" />
+          </div>
+        </div>
+        <input type="text" class="b-note" placeholder="নোট (যেমন: ২ বস্তা ইউরিয়া / ৩ জন শ্রমিক)" />
+      `;
+      container.appendChild(rowDiv);
+      renumberBatchRows();
+      updateBatchTotal();
+    }
+
+    function removeBatchRow(rowId) {
+      const container = document.getElementById("batch-rows-container");
+      if (container.children.length <= 1) {
+        alert("কমপক্ষে ১টি খরচের ঘর থাকতে হবে।");
+        return;
+      }
+      const el = document.getElementById(rowId);
+      if (el) el.remove();
+      renumberBatchRows();
+      updateBatchTotal();
+    }
+
+    function renumberBatchRows() {
+      const rows = document.querySelectorAll("#batch-rows-container .batch-row");
+      rows.forEach((row, idx) => {
+        const titleSpan = row.querySelector(".batch-row-header span");
+        if (titleSpan) titleSpan.innerText = `খরচ #${toBn(idx + 1)}`;
+      });
+    }
+
+    function updateBatchTotal() {
+      const rows = document.querySelectorAll("#batch-rows-container .batch-row");
+      let sum = 0;
+      let validCount = 0;
+
+      rows.forEach(row => {
+        const amt = parseFloat(row.querySelector(".b-amt").value) || 0;
+        if (amt > 0) {
+          sum += amt;
+          validCount++;
+        }
+      });
+
+      document.getElementById("batch-live-total").innerText = `৳ ${toBn(Math.round(sum))}`;
+      document.getElementById("batch-live-count").innerText = `${toBn(validCount)} টি খরচ যোগ হয়েছে`;
+    }
+
+    function saveMergedBatch() {
+      const crop = document.getElementById("batch-crop-select").value;
+      const rows = document.querySelectorAll("#batch-rows-container .batch-row");
+      const today = new Date().toLocaleDateString("bn-BD", { day: "numeric", month: "short" });
+
+      const validItems = [];
+      rows.forEach(row => {
+        const cat = row.querySelector(".b-cat").value;
+        const amt = parseFloat(row.querySelector(".b-amt").value) || 0;
+        const note = row.querySelector(".b-note").value.trim();
+        if (amt > 0) {
+          validItems.push({ cat, amt, note });
+        }
+      });
+
+      if (!validItems.length) {
+        alert("দয়া করে কমপক্ষে একটি খরচের টাকার পরিমাণ লিখুন।");
+        return;
+      }
+
+      const batchTotal = validItems.reduce((acc, item) => acc + item.amt, 0);
+      const breakdownText = validItems
+        .map(i => `${i.cat} ৳${toBn(Math.round(i.amt))}${i.note ? ` (${i.note})` : ""}`)
+        .join(" + ");
+
+      // Save as a single merged expense record so all expenses merge smoothly at once
+      transactions.unshift({
+        id: Date.now(),
+        type: "expense",
+        crop,
+        category: validItems.length > 1
+          ? `মার্জ করা খরচ (${toBn(validItems.length)}টি)`
+          : validItems[0].cat,
+        amount: batchTotal,
+        note: validItems.length > 1 ? breakdownText : validItems[0].note,
+        merged: validItems.length > 1,
+        date: today
+      });
+
+      localStorage.setItem("farm_ledger_tx", JSON.stringify(transactions));
+
+      // Reset batch rows back to 2 clean rows
+      document.getElementById("batch-rows-container").innerHTML = "";
+      addBatchRow("সার");
+      addBatchRow("শ্রমিক");
+
+      switchTab("report");
+    }
+
+    function saveIncome() {
+      const crop = document.getElementById("inc-crop-select").value;
+      const amount = parseFloat(document.getElementById("inc-amount-input").value);
+      const note = document.getElementById("inc-note-input").value.trim();
 
       if (!amount || amount <= 0) {
-        alert("দয়া করে সঠিক টাকার পরিমাণ লিখুন।");
+        alert("দয়া করে সঠিক বিক্রির টাকা লিখুন।");
         return;
       }
 
       const today = new Date().toLocaleDateString("bn-BD", { day: "numeric", month: "short" });
       transactions.unshift({
         id: Date.now(),
-        type: entryType,
+        type: "income",
         crop,
-        category,
+        category: "ফসল বিক্রি",
         amount,
         note,
         date: today
       });
 
       localStorage.setItem("farm_ledger_tx", JSON.stringify(transactions));
-      document.getElementById("amount-input").value = "";
-      document.getElementById("note-input").value = "";
+      document.getElementById("inc-amount-input").value = "";
+      document.getElementById("inc-note-input").value = "";
 
       switchTab("report");
     }
 
+    /* --- SELECT & MERGE EXISTING EXPENSES IN REPORT --- */
+    function toggleSelectTx(id) {
+      if (selectedIds.has(id)) selectedIds.delete(id);
+      else selectedIds.add(id);
+      renderReport();
+    }
+
+    function clearSelectionAndRender() {
+      selectedIds.clear();
+      renderReport();
+    }
+
+    function toggleSelectAllExpenses() {
+      const filter = document.getElementById("filter-crop").value;
+      const visibleExpenses = transactions.filter(
+        t => t.type === "expense" && (filter === "ALL" || t.crop === filter)
+      );
+
+      if (!visibleExpenses.length) return;
+
+      const allSelected = visibleExpenses.every(t => selectedIds.has(t.id));
+      if (allSelected) {
+        visibleExpenses.forEach(t => selectedIds.delete(t.id));
+      } else {
+        visibleExpenses.forEach(t => selectedIds.add(t.id));
+      }
+      renderReport();
+    }
+
+    function updateMergeCard() {
+      const panel = document.getElementById("selected-merge-panel");
+      const selectedItems = transactions.filter(t => selectedIds.has(t.id) && t.type === "expense");
+
+      if (!selectedItems.length) {
+        panel.classList.add("hidden");
+        currentMergedSpoken = "";
+        return;
+      }
+
+      panel.classList.remove("hidden");
+      const mergedSum = selectedItems.reduce((sum, t) => sum + t.amount, 0);
+      const names = selectedItems.map(t => `${t.crop} (${t.category})`).join(", ");
+
+      document.getElementById("selected-merge-total").innerText =
+        `৳ ${toBn(Math.round(mergedSum))} (${toBn(selectedItems.length)} টি খরচ)`;
+      document.getElementById("selected-merge-detail").innerText = `নির্বাচিত: ${names}`;
+
+      currentMergedSpoken = `নির্বাচিত ${toBn(selectedItems.length)} টি খরচের একত্রিত মোট ফলাফল ${toBn(Math.round(mergedSum))} টাকা।`;
+    }
+
+    function permanentlyMergeSelected() {
+      const selectedItems = transactions.filter(t => selectedIds.has(t.id) && t.type === "expense");
+      if (selectedItems.length < 2) {
+        alert("একসাথে মার্জ করতে কমপক্ষে ২টি খরচ টিক (✓) দিন।");
+        return;
+      }
+
+      const mergedSum = selectedItems.reduce((sum, t) => sum + t.amount, 0);
+      const uniqueCrops = [...new Set(selectedItems.map(t => t.crop))];
+      const mergedCrop = uniqueCrops.length === 1 ? uniqueCrops[0] : "অন্যান্য";
+      const detailNote = selectedItems
+        .map(t => `${t.crop}-${t.category} ৳${toBn(Math.round(t.amount))}`)
+        .join(" + ");
+
+      const today = new Date().toLocaleDateString("bn-BD", { day: "numeric", month: "short" });
+
+      // Remove individual items and replace with 1 merged expense
+      transactions = transactions.filter(t => !selectedIds.has(t.id));
+      transactions.unshift({
+        id: Date.now(),
+        type: "expense",
+        crop: mergedCrop,
+        category: `মার্জ করা খরচ (${toBn(selectedItems.length)}টি)`,
+        amount: mergedSum,
+        note: detailNote,
+        merged: true,
+        date: today
+      });
+
+      selectedIds.clear();
+      localStorage.setItem("farm_ledger_tx", JSON.stringify(transactions));
+      renderReport();
+    }
+
     function deleteTransaction(id) {
+      selectedIds.delete(id);
       transactions = transactions.filter(t => t.id !== id);
       localStorage.setItem("farm_ledger_tx", JSON.stringify(transactions));
       renderReport();
     }
 
+    /* --- WEATHER & MARKET DEMAND ESTIMATOR --- */
     function calculateEstimate() {
       const baseYield = parseFloat(document.getElementById("est-yield").value) || 0;
       const baseRate = parseFloat(document.getElementById("est-rate").value) || 0;
       const weatherKey = document.getElementById("season-weather").value;
       const demandKey = document.getElementById("market-demand").value;
 
-      const yieldFactor = {
-        normal: 1.0,
-        rain: 0.85,
-        cold: 0.90,
-        heat: 0.88
-      }[weatherKey] ?? 1.0;
-
-      const demandFactor = {
-        low: 0.90,
-        medium: 1.0,
-        high: 1.10
-      }[demandKey] ?? 1.0;
+      const yieldFactor = { normal: 1.0, rain: 0.85, cold: 0.90, heat: 0.88 }[weatherKey] ?? 1.0;
+      const demandFactor = { low: 0.90, medium: 1.0, high: 1.10 }[demandKey] ?? 1.0;
 
       const adjYield = baseYield * yieldFactor;
       const adjRate = baseRate * demandFactor;
@@ -966,6 +1329,7 @@
       }
     }
 
+    /* --- MAIN REPORT RENDER --- */
     function renderReport() {
       const filter = document.getElementById("filter-crop").value;
       const filtered = filter === "ALL"
@@ -1001,11 +1365,11 @@
       document.getElementById("total-exp-val").innerText = `৳ ${toBn(Math.round(totalExp))}`;
       document.getElementById("total-inc-val").innerText = `৳ ${toBn(Math.round(totalInc))}`;
 
+      updateMergeCard();
       calculateEstimate();
 
       const cropTitle = filter === "ALL" ? "সব ফসলে" : `${filter} চাষে`;
-      const estText = document.getElementById("est-profit-val").innerText;
-      currentSpokenSummary = `${cropTitle} প্রকৃত খরচ ${toBn(Math.round(totalExp))} টাকা, বিক্রি ${toBn(Math.round(totalInc))} টাকা। ${net >= 0 ? `নিট লাভ ${toBn(Math.round(net))} টাকা।` : `ঘাটতি ${toBn(Math.round(Math.abs(net)))} টাকা।`} অনুমান অনুযায়ী ${estText}।`;
+      currentSpokenSummary = `${cropTitle} প্রকৃত মোট খরচ ${toBn(Math.round(totalExp))} টাকা, মোট বিক্রি ${toBn(Math.round(totalInc))} টাকা। ${net >= 0 ? `নিট লাভ হয়েছে ${toBn(Math.round(net))} টাকা।` : `বর্তমানে ঘাটতি আছে ${toBn(Math.round(Math.abs(net)))} টাকা।`}`;
 
       const listEl = document.getElementById("tx-list");
       if (!filtered.length) {
@@ -1013,41 +1377,58 @@
         return;
       }
 
-      listEl.innerHTML = filtered.map((t, idx) => `
-        <div class="tx-item" style="animation-delay: ${idx * 0.04}s;">
-          <div>
-            <div>
-              <strong>${t.crop} — ${t.category}</strong>
-              <span class="badge ${t.type === 'expense' ? 'badge-exp' : 'badge-inc'}">
-                ${t.type === 'expense' ? 'খরচ' : 'বিক্রি'}
-              </span>
+      listEl.innerHTML = filtered.map((t, idx) => {
+        const isChecked = selectedIds.has(t.id);
+        return `
+          <div class="tx-item ${isChecked ? 'selected-row' : ''}" style="animation-delay: ${idx * 0.04}s;">
+            <div style="display:flex; align-items:flex-start; gap:8px; flex:1;">
+              ${t.type === 'expense'
+                ? `<input type="checkbox" class="tx-check" ${isChecked ? 'checked' : ''} onchange="toggleSelectTx(${t.id})" />`
+                : `<span style="width:20px; text-align:center;">💰</span>`}
+              <div>
+                <div>
+                  <strong>${t.crop} — ${t.category}</strong>
+                  <span class="badge ${t.merged ? 'badge-merged' : (t.type === 'expense' ? 'badge-exp' : 'badge-inc')}">
+                    ${t.merged ? 'মার্জ করা' : (t.type === 'expense' ? 'খরচ' : 'বিক্রি')}
+                  </span>
+                </div>
+                <div style="font-size:0.8rem; color:var(--muted); margin-top:2px; line-height:1.35;">
+                  ${t.date}${t.note ? ` • ${t.note}` : ""}
+                </div>
+              </div>
             </div>
-            <div style="font-size:0.8rem; color:var(--muted); margin-top:2px;">
-              ${t.date}${t.note ? ` • ${t.note}` : ""}
+            <div style="display:flex; align-items:center; gap:6px;">
+              <strong style="color:${t.type === 'expense' ? '#dc2626' : '#16a34a'}; white-space:nowrap;">
+                ${t.type === 'expense' ? '-' : '+'}৳${toBn(Math.round(t.amount))}
+              </strong>
+              <button class="del-btn" onclick="deleteTransaction(${t.id})" title="মুছুন">✕</button>
             </div>
           </div>
-          <div style="display:flex; align-items:center; gap:6px;">
-            <strong style="color:${t.type === 'expense' ? '#dc2626' : '#16a34a'};">
-              ${t.type === 'expense' ? '-' : '+'}৳${toBn(Math.round(t.amount))}
-            </strong>
-            <button class="del-btn" onclick="deleteTransaction(${t.id})" title="মুছুন">✕</button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
-    function speakSummary() {
+    function speakText(text) {
       if (!('speechSynthesis' in window)) {
         alert("আপনার ফোনে ভয়েস সুবিধা কাজ করছে না।");
         return;
       }
       window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(currentSpokenSummary);
+      const utter = new SpeechSynthesisUtterance(text);
       utter.lang = "bn-BD";
       utter.rate = 0.95;
       window.speechSynthesis.speak(utter);
     }
 
+    function speakSummary() {
+      speakText(currentSpokenSummary);
+    }
+
+    function speakMergedSelection() {
+      if (currentMergedSpoken) speakText(currentMergedSpoken);
+    }
+
+    // Initialize default settings & initial 2 batch expense rows
     setTheme(localStorage.getItem("ledger_theme") || "green");
     setFontSize(localStorage.getItem("ledger_font_size") || "16px");
     setAnimations((localStorage.getItem("ledger_anim") || "on") === "on");
@@ -1055,6 +1436,9 @@
     const savedFarm = localStorage.getItem("ledger_farm_name") || "";
     document.getElementById("farm-name-input").value = savedFarm;
     if (savedFarm) document.getElementById("farm-subtitle").innerText = savedFarm;
+
+    addBatchRow("সার");
+    addBatchRow("শ্রমিক");
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
