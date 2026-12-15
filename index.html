@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>খরচ ও লাভের হিসাব (কৃষি খাতা)</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#15803d" id="meta-theme-color" />
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --bg-grad: #ecfdf5;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #e5e7eb;
+      --input-bg: #ffffff;
+      --primary: #15803d;
+      --primary-dark: #166534;
+      --accent: #0f766e;
+      --soft-tint: #dcfce7;
+      --expense-bg: #fee2e2;
+      --expense-text: #991b1b;
+      --income-bg: #dcfce7;
+      --income-text: #166534;
+      --glow-rgb: 22, 163, 74;
+      --base-font: 16px;
+    }
+
+    /* Theme 2: Golden Harvest (সোনালী ধান) */
+    body.theme-gold {
+      --bg: #fefce8;
+      --bg-grad: #fef3c7;
+      --card: #ffffff;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #fde68a;
+      --input-bg: #ffffff;
+      --primary: #b45309;
+      --primary-dark: #92400e;
+      --accent: #d97706;
+      --soft-tint: #fef3c7;
+      --glow-rgb: 217, 119, 6;
+    }
+
+    /* Theme 3: Sky Blue (নীল আকাশ) */
+    body.theme-blue {
+      --bg: #f1f5f9;
+      --bg-grad: #e0f2fe;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #bae6fd;
+      --input-bg: #ffffff;
+      --primary: #0369a1;
+      --primary-dark: #075985;
+      --accent: #0284c7;
+      --soft-tint: #e0f2fe;
+      --glow-rgb: 2, 132, 199;
+    }
+
+    /* Theme 4: Dark Mode (ডার্ক মোড) */
+    body.theme-dark {
+      --bg: #0f172a;
+      --bg-grad: #1e293b;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --input-bg: #0f172a;
+      --primary: #22c55e;
+      --primary-dark: #16a34a;
+      --accent: #14b8a6;
+      --soft-tint: rgba(34, 197, 94, 0.16);
+      --expense-bg: rgba(220, 38, 38, 0.22);
+      --expense-text: #fca5a5;
+      --income-bg: rgba(22, 163, 74, 0.22);
+      --income-text: #86efac;
+      --glow-rgb: 34, 197, 94;
+    }
+
+    html {
+      font-size: var(--base-font);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(180deg, var(--bg-grad) 0%, var(--bg) 230px);
+      color: var(--text);
+      padding: 14px;
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
+      transition: background 0.35s ease, color 0.3s ease;
+    }
+
+    /* Keyframe Animations */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(2deg); }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92); }
+      70% { transform: scale(1.03); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes softGlow {
+      0%, 100% { box-shadow: 0 3px 12px rgba(var(--glow-rgb), 0.16); }
+      50% { box-shadow: 0 6px 22px rgba(var(--glow-rgb), 0.34); }
+    }
+
+    @keyframes gearSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(180deg); }
+    }
+
+    @keyframes coinBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+
+    .anim-enter {
+      animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 16px;
+      border-radius: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(var(--glow-rgb), 0.25);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.35s ease, box-shadow 0.35s ease;
+    }
+    header h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .header-icon {
+      display: inline-block;
+      animation: floatSlow 2.8s ease-in-out infinite;
+    }
+    header p { font-size: 0.82rem; opacity: 0.92; margin-top: 3px; }
+
+    .settings-toggle {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.2s ease, background 0.2s ease;
+      white-space: nowrap;
+    }
+    .settings-toggle:hover { background: rgba(255, 255, 255, 0.3); }
+    .settings-toggle:active { transform: scale(0.95); }
+    .settings-toggle.open .gear-icon {
+      display: inline-block;
+      animation: gearSpin 0.4s ease forwards;
+    }
+
+    /* Settings Drawer */
+    .settings-panel {
+      background: var(--card);
+      border: 2px solid var(--primary);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+      animation: popIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .settings-panel h2 {
+      font-size: 1.05rem;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+    .setting-group {
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .setting-group:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    .setting-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: block;
+    }
+    .theme-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .opt-btn {
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .opt-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+    .opt-btn:active { transform: scale(0.96); }
+    .opt-btn.active {
+      border-color: var(--primary);
+      background: var(--soft-tint);
+      box-shadow: 0 3px 10px rgba(var(--glow-rgb), 0.2);
+    }
+    .opt-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .btn-danger-outline {
+      width: 100%;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid #dc2626;
+      background: rgba(220, 38, 38, 0.08);
+      color: #dc2626;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.2s ease;
+    }
+    .btn-danger-outline:hover { background: rgba(220, 38, 38, 0.16); }
+
+    /* Two Main Section Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      padding: 12px;
+      border: 2px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tab-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+    .tab-btn:active { transform: scale(0.96); }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(var(--glow-rgb), 0.28);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      transition: background 0.35s ease, transform 0.25s ease;
+    }
+    .card h2 {
+      font-size: 1.08rem;
+      margin-bottom: 10px;
+      color: var(--primary);
+    }
+
+    .panel-anim {
+      animation: fadeSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Entry Type Toggle (Expense vs Income) */
+    .type-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .type-btn {
+      padding: 11px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .type-btn:hover { transform: translateY(-2px); }
+    .type-btn.active-expense {
+      background: var(--expense-bg);
+      border-color: #dc2626;
+      color: var(--expense-text);
+    }
+    .type-btn.active-income {
+      background: var(--income-bg);
+      border-color: #16a34a;
+      color: var(--income-text);
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 10px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 1rem;
+      background: var(--input-bg);
+      color: var(--text);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(var(--glow-rgb), 0.18);
+      transform: translateY(-1px);
+    }
+
+    button.action-btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      margin-top: 12px;
+      transition: transform 0.16s ease, filter 0.2s ease, box-shadow 0.2s ease;
+    }
+    button.action-btn:hover {
+      filter: brightness(1.05);
+      transform: translateY(-2px);
+    }
+    button.action-btn:active { transform: scale(0.96); }
+    .btn-save { background: var(--primary); }
+    .btn-speak { background: var(--accent); }
+
+    /* Summary Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .sum-box {
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .sum-box:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+    }
+    .sum-box.profit-main {
+      grid-column: span 2;
+      background: var(--soft-tint);
+      border: 2px solid var(--primary);
+      animation: softGlow 2.6s ease-in-out infinite;
+    }
+    .sum-box.loss-main {
+      grid-column: span 2;
+      background: var(--expense-bg);
+      border: 2px solid #dc2626;
+    }
+    .sum-icon {
+      display: inline-block;
+      animation: coinBounce 2.2s ease-in-out infinite;
+    }
+    .sum-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin: 4px 0;
+    }
+    .sum-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .res-pop {
+      animation: popIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Transaction List */
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 6px;
+      border-bottom: 1px solid var(--border);
+      border-radius: 10px;
+      gap: 8px;
+      transition: transform 0.2s ease, background 0.2s ease;
+      animation: fadeSlideUp 0.36s ease both;
+    }
+    .tx-item:hover {
+      transform: translateX(4px);
+      background: var(--soft-tint);
+    }
+    .tx-item:last-child { border-bottom: none; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .badge-exp { background: var(--expense-bg); color: var(--expense-text); }
+    .badge-inc { background: var(--income-bg); color: var(--income-text); }
+
+    .del-btn {
+      background: transparent;
+      border: none;
+      color: #dc2626;
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 8px;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .del-btn:hover { background: rgba(220, 38, 38, 0.12); transform: scale(1.1); }
+
+    .hidden { display: none; }
+    .footer-note {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    /* Disable animations when user turns off animations in Settings or OS */
+    body.no-anim *, body.no-anim *::before, body.no-anim *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="anim-enter">
+    <div>
+      <h1><span class="header-icon">📒</span> খরচ ও লাভের হিসাব</h1>
+      <p id="farm-subtitle">কৃষি খাতা — ১০০% অফলাইন হিসাব</p>
+    </div>
+    <button id="settings-btn" class="settings-toggle" onclick="toggleSettings()">
+      <span class="gear-icon">⚙️</span> সেটিংস
+    </button>
+  </header>
+
+  <!-- SETTINGS PANEL (THEME + CUSTOMIZATION) -->
+  <div id="settings-panel" class="settings-panel hidden">
+    <h2>⚙️ অ্যাপ সেটিংস ও কাস্টমাইজেশন</h2>
+
+    <div class="setting-group">
+      <span class="setting-label">🎨 ১. অ্যাপের থিম বাছাই করুন</span>
+      <div class="theme-grid">
+        <button id="theme-btn-green" class="opt-btn active" onclick="setTheme('green')">🌿 সবুজ কৃষি</button>
+        <button id="theme-btn-gold" class="opt-btn" onclick="setTheme('gold')">🌾 সোনালী ধান</button>
+        <button id="theme-btn-blue" class="opt-btn" onclick="setTheme('blue')">🌤️ নীল আকাশ</button>
+        <button id="theme-btn-dark" class="opt-btn" onclick="setTheme('dark')">🌙 ডার্ক মোড</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <span class="setting-label">🏡 ২. খামার বা কৃষকের নাম</span>
+      <input type="text" id="farm-name-input" placeholder="যেমন: বাবার কৃষি খামার" oninput="updateFarmName()" />
+    </div>
+
+    <div class="setting-group">
+      <span class="setting-label">🔠 ৩. লেখার আকার (ফন্ট সাইজ)</span>
+      <div class="opt-row-3">
+        <button id="font-btn-15px" class="opt-btn" onclick="setFontSize('15px')">ছোট</button>
+        <button id="font-btn-16px" class="opt-btn active" onclick="setFontSize('16px')">মাঝারি</button>
+        <button id="font-btn-18px" class="opt-btn" onclick="setFontSize('18px')">বড়</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <span class="setting-label">✨ ৪. অ্যানিমেশন কাস্টমাইজেশন</span>
+      <div class="grid-2">
+        <button id="anim-btn-on" class="opt-btn active" onclick="setAnimations(true)">✨ চালু (On)</button>
+        <button id="anim-btn-off" class="opt-btn" onclick="setAnimations(false)">⏸️ বন্ধ (Off)</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <button class="btn-danger-outline" onclick="resetAllData()">🗑️ সব পুরনো হিসাব মুছে ফেলুন</button>
+    </div>
+  </div>
+
+  <!-- TWO MAIN SECTIONS -->
+  <div class="tabs anim-enter" style="animation-delay: 0.06s;">
+    <button id="tab-entry" class="tab-btn active" onclick="switchTab('entry')">➕ হিসাব যোগ করুন</button>
+    <button id="tab-report" class="tab-btn" onclick="switchTab('report')">📊 লাভ-ক্ষতির হিসাব</button>
+  </div>
+
+  <!-- SECTION 1: ADD EXPENSE OR INCOME -->
+  <div id="panel-entry" class="card anim-enter" style="animation-delay: 0.12s;">
+    <h2>📝 নতুন খরচ বা বিক্রয় লিখুন</h2>
+
+    <div class="type-switch">
+      <button id="btn-type-exp" class="type-btn active-expense" onclick="setEntryType('expense')">💸 খরচ (ব্যয়)</button>
+      <button id="btn-type-inc" class="type-btn" onclick="setEntryType('income')">💰 ফসল বিক্রি (আয়)</button>
+    </div>
+
+    <div class="form-grid">
+      <div class="grid-2">
+        <div>
+          <label>ফসলের নাম</label>
+          <select id="crop-select">
+            <option value="বোরো ধান">🌾 বোরো ধান</option>
+            <option value="আমন ধান">🌾 আমন ধান</option>
+            <option value="আলু">🥔 আলু</option>
+            <option value="সরিষা">🌼 সরিষা</option>
+            <option value="ভুট্টা">🌽 ভুট্টা</option>
+            <option value="সবজি">🥬 শাকসবজি</option>
+            <option value="অন্যান্য">🌱 অন্যান্য ফসল</option>
+          </select>
+        </div>
+        <div>
+          <label>খাত / বিবরণ</label>
+          <select id="category-select">
+            <option value="সার">🧪 সার</option>
+            <option value="বীজ">🌱 বীজ</option>
+            <option value="কীটনাশক">🧴 কীটনাশক / ওষুধ</option>
+            <option value="সেচ">💧 সেচ খরচ</option>
+            <option value="শ্রমিক">👨‍🌾 শ্রমিক মজুরি</option>
+            <option value="চাষ ও পরিবহন">🚜 চাষ ও পরিবহন</option>
+            <option value="ফসল বিক্রি">💰 ফসল বিক্রি</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label>টাকার পরিমাণ (৳)</label>
+          <input type="number" step="any" id="amount-input" placeholder="যেমন: ১৫০০" />
+        </div>
+        <div>
+          <label>নোট (ঐচ্ছিক)</label>
+          <input type="text" id="note-input" placeholder="যেমন: ২ বস্তা ইউরিয়া" />
+        </div>
+      </div>
+
+      <button class="action-btn btn-save" onclick="addTransaction()">✅ খাতায় জমা করুন</button>
+    </div>
+  </div>
+
+  <!-- SECTION 2: PROFIT & LOSS REPORT -->
+  <div id="panel-report" class="card hidden">
+    <h2>📊 ফসলভিত্তিক লাভ-ক্ষতির হিসাব</h2>
+
+    <div style="margin-bottom: 12px;">
+      <label>ফসল অনুযায়ী ফিল্টার করুন</label>
+      <select id="filter-crop" onchange="renderReport()">
+        <option value="ALL">সব ফসলের মোট হিসাব</option>
+        <option value="বোরো ধান">🌾 বোরো ধান</option>
+        <option value="আমন ধান">🌾 আমন ধান</option>
+        <option value="আলু">🥔 আলু</option>
+        <option value="সরিষা">🌼 সরিষা</option>
+        <option value="ভুট্টা">🌽 ভুট্টা</option>
+        <option value="সবজি">🥬 শাকসবজি</option>
+        <option value="অন্যান্য">🌱 অন্যান্য ফসল</option>
+      </select>
+    </div>
+
+    <div class="summary-grid">
+      <div id="profit-box" class="sum-box profit-main">
+        <div class="sum-label" id="profit-status-label"><span class="sum-icon">🏆</span> নিট লাভ</div>
+        <div class="sum-val" id="net-profit-val">৳ ০</div>
+      </div>
+      <div id="expense-box" class="sum-box">
+        <div class="sum-label">💸 মোট খরচ</div>
+        <div class="sum-val" style="color:#dc2626;" id="total-exp-val">৳ ০</div>
+      </div>
+      <div id="income-box" class="sum-box">
+        <div class="sum-label">💰 মোট বিক্রি (আয়)</div>
+        <div class="sum-val" style="color:#16a34a;" id="total-inc-val">৳ ০</div>
+      </div>
+    </div>
+
+    <button class="action-btn btn-speak" onclick="speakSummary()">🔊 হিসাবের সারাংশ শুনুন</button>
+
+    <h2 style="margin-top: 16px;">🗂️ লেনদেনের তালিকা</h2>
+    <div id="tx-list" style="color:var(--muted); font-size:0.9rem;">এখনো কোনো হিসাব যোগ করা হয়নি।</div>
+  </div>
+
+  <div class="footer-note">
+    সব তথ্য আপনার ফোনেই সংরক্ষিত থাকে — ইন্টারনেট ছাড়াই ব্যবহারযোগ্য।
+  </div>
+
+  <script>
+    const bnDigits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+    function toBn(num) {
+      return String(num).replace(/\d/g, d => bnDigits[d]);
+    }
+
+    let entryType = "expense";
+    let transactions = JSON.parse(localStorage.getItem("farm_ledger_tx") || "[]");
+    let currentSpokenSummary = "এখনো কোনো হিসাব যোগ করা হয়নি।";
+
+    // Settings Drawer Toggle
+    function toggleSettings() {
+      const panel = document.getElementById("settings-panel");
+      const btn = document.getElementById("settings-btn");
+      const isHidden = panel.classList.contains("hidden");
+      panel.classList.toggle("hidden", !isHidden);
+      btn.classList.toggle("open", isHidden);
+    }
+
+    // Theme Switcher
+    function setTheme(themeName) {
+      document.body.classList.remove("theme-gold", "theme-blue", "theme-dark");
+      if (themeName !== "green") {
+        document.body.classList.add(`theme-${themeName}`);
+      }
+      ["green", "gold", "blue", "dark"].forEach(t => {
+        const b = document.getElementById(`theme-btn-${t}`);
+        if (b) b.classList.toggle("active", t === themeName);
+      });
+      const metaColors = {
+        green: "#15803d",
+        gold: "#b45309",
+        blue: "#0369a1",
+        dark: "#0f172a"
+      };
+      document.getElementById("meta-theme-color").setAttribute("content", metaColors[themeName] || "#15803d");
+      localStorage.setItem("ledger_theme", themeName);
+    }
+
+    // Custom Farm Name
+    function updateFarmName() {
+      const name = document.getElementById("farm-name-input").value.trim();
+      document.getElementById("farm-subtitle").innerText = name || "কৃষি খাতা — ১০০% অফলাইন হিসাব";
+      localStorage.setItem("ledger_farm_name", name);
+    }
+
+    // Font Size Customization
+    function setFontSize(size) {
+      document.documentElement.style.setProperty("--base-font", size);
+      ["15px", "16px", "18px"].forEach(s => {
+        const b = document.getElementById(`font-btn-${s}`);
+        if (b) b.classList.toggle("active", s === size);
+      });
+      localStorage.setItem("ledger_font_size", size);
+    }
+
+    // Animation Toggle Customization
+    function setAnimations(enabled) {
+      document.body.classList.toggle("no-anim", !enabled);
+      document.getElementById("anim-btn-on").classList.toggle("active", enabled);
+      document.getElementById("anim-btn-off").classList.toggle("active", !enabled);
+      localStorage.setItem("ledger_anim", enabled ? "on" : "off");
+    }
+
+    function resetAllData() {
+      if (confirm("আপনি কি নিশ্চিত যে সব পুরনো খরচ ও আয়ের হিসাব মুছে ফেলতে চান?")) {
+        transactions = [];
+        localStorage.removeItem("farm_ledger_tx");
+        renderReport();
+        alert("সব হিসাব মুছে ফেলা হয়েছে।");
+      }
+    }
+
+    // Two Main Section Switcher
+    function switchTab(tab) {
+      const entryTab = document.getElementById("tab-entry");
+      const reportTab = document.getElementById("tab-report");
+      const entryPanel = document.getElementById("panel-entry");
+      const reportPanel = document.getElementById("panel-report");
+
+      entryTab.classList.toggle("active", tab === "entry");
+      reportTab.classList.toggle("active", tab === "report");
+
+      entryPanel.classList.toggle("hidden", tab !== "entry");
+      reportPanel.classList.toggle("hidden", tab !== "report");
+
+      const activePanel = tab === "entry" ? entryPanel : reportPanel;
+      activePanel.classList.remove("panel-anim");
+      void activePanel.offsetWidth;
+      activePanel.classList.add("panel-anim");
+
+      if (tab === "report") {
+        renderReport();
+      }
+    }
+
+    function setEntryType(type) {
+      entryType = type;
+      const expBtn = document.getElementById("btn-type-exp");
+      const incBtn = document.getElementById("btn-type-inc");
+      expBtn.className = "type-btn" + (type === "expense" ? " active-expense" : "");
+      incBtn.className = "type-btn" + (type === "income" ? " active-income" : "");
+
+      const catSelect = document.getElementById("category-select");
+      if (type === "income") {
+        catSelect.value = "ফসল বিক্রি";
+      } else if (catSelect.value === "ফসল বিক্রি") {
+        catSelect.value = "সার";
+      }
+    }
+
+    function addTransaction() {
+      const crop = document.getElementById("crop-select").value;
+      const category = document.getElementById("category-select").value;
+      const amount = parseFloat(document.getElementById("amount-input").value);
+      const note = document.getElementById("note-input").value.trim();
+
+      if (!amount || amount <= 0) {
+        alert("দয়া করে সঠিক টাকার পরিমাণ লিখুন।");
+        return;
+      }
+
+      const today = new Date().toLocaleDateString("bn-BD", { day: "numeric", month: "short" });
+      transactions.unshift({
+        id: Date.now(),
+        type: entryType,
+        crop,
+        category,
+        amount,
+        note,
+        date: today
+      });
+
+      localStorage.setItem("farm_ledger_tx", JSON.stringify(transactions));
+      document.getElementById("amount-input").value = "";
+      document.getElementById("note-input").value = "";
+
+      switchTab("report");
+    }
+
+    function deleteTransaction(id) {
+      transactions = transactions.filter(t => t.id !== id);
+      localStorage.setItem("farm_ledger_tx", JSON.stringify(transactions));
+      renderReport();
+    }
+
+    function renderReport() {
+      const filter = document.getElementById("filter-crop").value;
+      const filtered = filter === "ALL"
+        ? transactions
+        : transactions.filter(t => t.crop === filter);
+
+      let totalExp = 0;
+      let totalInc = 0;
+
+      filtered.forEach(t => {
+        if (t.type === "expense") totalExp += t.amount;
+        else totalInc += t.amount;
+      });
+
+      const net = totalInc - totalExp;
+      const profitBox = document.getElementById("profit-box");
+      const profitLabel = document.getElementById("profit-status-label");
+      const netVal = document.getElementById("net-profit-val");
+
+      if (net >= 0) {
+        profitBox.className = "sum-box profit-main res-pop";
+        profitLabel.innerHTML = `<span class="sum-icon">🏆</span> নিট লাভ`;
+        netVal.style.color = "var(--primary)";
+        netVal.innerText = `৳ ${toBn(Math.round(net))}`;
+      } else {
+        profitBox.className = "sum-box loss-main res-pop";
+        profitLabel.innerHTML = `<span class="sum-icon">⚠️</span> নিট ক্ষতি (ঘাটতি)`;
+        netVal.style.color = "#dc2626";
+        netVal.innerText = `৳ ${toBn(Math.round(Math.abs(net)))}`;
+      }
+
+      document.getElementById("total-exp-val").innerText = `৳ ${toBn(Math.round(totalExp))}`;
+      document.getElementById("total-inc-val").innerText = `৳ ${toBn(Math.round(totalInc))}`;
+
+      const cropTitle = filter === "ALL" ? "সব ফসলে" : `${filter} চাষে`;
+      currentSpokenSummary = `${cropTitle} মোট খরচ ${toBn(Math.round(totalExp))} টাকা, মোট বিক্রি ${toBn(Math.round(totalInc))} টাকা। ${net >= 0 ? `নিট লাভ হয়েছে ${toBn(Math.round(net))} টাকা।` : `বর্তমানে ঘাটতি আছে ${toBn(Math.round(Math.abs(net)))} টাকা।`}`;
+
+      const listEl = document.getElementById("tx-list");
+      if (!filtered.length) {
+        listEl.innerHTML = "এই ফসলের জন্য এখনো কোনো হিসাব যোগ করা হয়নি।";
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((t, idx) => `
+        <div class="tx-item" style="animation-delay: ${idx * 0.04}s;">
+          <div>
+            <div>
+              <strong>${t.crop} — ${t.category}</strong>
+              <span class="badge ${t.type === 'expense' ? 'badge-exp' : 'badge-inc'}">
+                ${t.type === 'expense' ? 'খরচ' : 'বিক্রি'}
+              </span>
+            </div>
+            <div style="font-size:0.8rem; color:var(--muted); margin-top:2px;">
+              ${t.date}${t.note ? ` • ${t.note}` : ""}
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <strong style="color:${t.type === 'expense' ? '#dc2626' : '#16a34a'};">
+              ${t.type === 'expense' ? '-' : '+'}৳${toBn(Math.round(t.amount))}
+            </strong>
+            <button class="del-btn" onclick="deleteTransaction(${t.id})" title="মুছুন">✕</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function speakSummary() {
+      if (!('speechSynthesis' in window)) {
+        alert("আপনার ফোনে ভয়েস সুবিধা কাজ করছে না।");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(currentSpokenSummary);
+      utter.lang = "bn-BD";
+      utter.rate = 0.95;
+      window.speechSynthesis.speak(utter);
+    }
+
+    // Load saved settings on startup
+    setTheme(localStorage.getItem("ledger_theme") || "green");
+    setFontSize(localStorage.getItem("ledger_font_size") || "16px");
+    setAnimations((localStorage.getItem("ledger_anim") || "on") === "on");
+
+    const savedFarm = localStorage.getItem("ledger_farm_name") || "";
+    document.getElementById("farm-name-input").value = savedFarm;
+    if (savedFarm) document.getElementById("farm-subtitle").innerText = savedFarm;
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    renderReport();
+  </script>
+</body>
+</html>
